@@ -31,18 +31,19 @@ validate:
     - terraform validate
   allow_failure: true
 
-tfsec:
+trivy:
   stage: test
   image:
-    name: aquasec/tfsec:latest
-    entrypoint: [ "" ] 
+    name: aquasec/trivy:latest
+    entrypoint: [ "" ]
   script:
-    - tfsec . --format json --out tfsec.json  
+    - trivy config --format json . > trivy.json 
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
   allow_failure: true
   artifacts:
     when: always
     paths:
-      - tfsec.json
+      - trivy.json 
 
 build:
   stage: build
